@@ -1,0 +1,440 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following Firestore collections
+// for the TalentShip directory & job board (Standard Edition Firestore):
+//
+// Collection: listings/{listingId}
+// Document ID: string (auto-generated or slug/vertical-prefixed ID)
+// Fields:
+//   - id: string (optional, immutable if set, 1..128 chars) - mirrored document ID
+//   - vertical: string (required, enum: 'tool' | 'job' | 'agency')
+//   - title: string (required, 2..120 chars)
+//   - slug: string (required, 1..120 chars, lowercase alphanumeric & hyphens)
+//   - tagline: string (required, 2..200 chars)
+//   - description: string (required, 10..10000 chars)
+//   - website_url: string (required, http(s) URL, <= 2048 chars)
+//   - logo_url: string | null (optional, http(s) URL, <= 2048 chars)
+//   - region: string (required, enum: 'India' | 'Global' | 'Remote')
+//   - tags: list<string> (required, max 6 items, each 1..40 chars)
+//   - is_verified: bool (required)
+//   - is_featured: bool (required)
+//   - featured_until: timestamp | ISO string | null (optional)
+//   - clicks_count: int (required, >= 0)
+//   - status: string (required, enum: 'pending' | 'approved' | 'rejected')
+//   - payment_status: string (optional, enum: 'none' | 'pending' | 'paid')
+//   - submitted_by_uid: string | null (optional, immutable if set, 1..128 chars)
+//   - created_at: timestamp | ISO string (optional, immutable if set)
+//   - updated_at: timestamp | ISO string (optional)
+//   - published_at: timestamp | ISO string | null (optional)
+//   - metadata: map (optional, vertical-specific validated attributes)
+//   NOTE: contact_email MUST NOT be stored on listings/{listingId} so public
+//   approved reads never leak submitter PII.
+//
+// Subcollection: listings/{listingId}/private/{docId}
+// Document ID: string (e.g., 'contact' or 'meta')
+// Fields:
+//   - contact_email: string (required, valid email, <= 320 chars)
+//   - submitted_by_uid: string | null (optional, <= 128 chars)
+//   - submitter_ip_hash: string | null (optional, <= 128 chars)
+//   - notes: string | null (optional, <= 2000 chars)
+//   - created_at: timestamp | ISO string (optional)
+//   - updated_at: timestamp | ISO string (optional)
+//
+// Collection: orders/{orderId}
+// Document ID: string
+// Fields (written exclusively via server-side Firebase Admin SDK):
+//   - listing_id: string
+//   - listing_slug: string
+//   - submitted_by_uid: string | null (owner UID for user order lookup)
+//   - provider: 'razorpay' | 'stripe'
+//   - currency: 'INR' | 'USD'
+//   - amount_minor_units: int
+//   - status: 'created' | 'paid' | 'failed'
+//   - provider_order_id: string
+//   - provider_payment_id: string | null
+//   - webhook_event_id: string | null
+//   - created_at: timestamp | ISO string
+//   - paid_at: timestamp | ISO string | null
+//
+// Collection: newsletter_subscribers/{subscriberId}
+// Document ID: string (normalized lowercase email or subscriber ID)
+// Fields (written via Next.js API route using Admin SDK, or Admin):
+//   - email: string (required, valid email, <= 320 chars)
+//   - preferred_vertical: string (optional, enum: 'all' | 'tool' | 'job' | 'agency')
+//   - preferred_verticals: list<string> (optional, max 6 items, each 1..40 chars)
+//   - region_interest: string (optional, <= 64 chars)
+//   - status: string (optional, enum: 'active' | 'unsubscribed')
+//   - subscribed_at: timestamp | ISO string (optional)
+//   - updated_at: timestamp | ISO string (optional)
+//   - source: string (optional, <= 64 chars)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user has the admin custom claim
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    // Check if user owns the resource (for user-owned documents)
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if user is owner based on document's uid field
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    // Verify UID hasn't been tampered with on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string length bounds
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    // Validate URL format (must start with https:// or http:// and stay bounded)
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() >= 8 &&
+        url.size() <= 2048 &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    // Validate email format and length
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 320 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Validate ISO 8601 date string format (YYYY-MM-DDTHH:MM:SS...)
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() <= 64 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    // Accept either a Firestore Timestamp or an ISO 8601 date string
+    function isValidTimestampOrIso(val) {
+      return val is timestamp || isValidDateString(val);
+    }
+
+    // Validate a list of up to 6 short non-empty strings (prevents DoS & type pollution)
+    function isValidShortStringList(items) {
+      return items is list &&
+        items.size() <= 6 &&
+        (items.size() < 1 || (items[0] is string && items[0].size() >= 1 && items[0].size() <= 40)) &&
+        (items.size() < 2 || (items[1] is string && items[1].size() >= 1 && items[1].size() <= 40)) &&
+        (items.size() < 3 || (items[2] is string && items[2].size() >= 1 && items[2].size() <= 40)) &&
+        (items.size() < 4 || (items[3] is string && items[3].size() >= 1 && items[3].size() <= 40)) &&
+        (items.size() < 5 || (items[4] is string && items[4].size() >= 1 && items[4].size() <= 40)) &&
+        (items.size() < 6 || (items[5] is string && items[5].size() >= 1 && items[5].size() <= 40));
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidToolMetadata(meta) {
+      return meta is map &&
+        meta.keys().hasOnly([
+          'pricing_tier',
+          'starting_price_usd',
+          'starting_price_inr',
+          'billing_cycle',
+          'platforms',
+          'ai_native',
+          'made_in_india'
+        ]) &&
+        meta.keys().hasAll(['pricing_tier', 'platforms', 'ai_native']) &&
+        meta.pricing_tier in ['free', 'freemium', 'paid', 'open_source'] &&
+        (!('starting_price_usd' in meta) || meta.starting_price_usd == null || (meta.starting_price_usd is number && meta.starting_price_usd >= 0)) &&
+        (!('starting_price_inr' in meta) || meta.starting_price_inr == null || (meta.starting_price_inr is number && meta.starting_price_inr >= 0)) &&
+        (!('billing_cycle' in meta) || meta.billing_cycle == null || meta.billing_cycle in ['monthly', 'yearly', 'one_time', 'usage']) &&
+        isValidShortStringList(meta.platforms) &&
+        meta.ai_native is bool &&
+        (!('made_in_india' in meta) || meta.made_in_india == null || meta.made_in_india is bool);
+    }
+
+    function isValidJobMetadata(meta) {
+      return meta is map &&
+        meta.keys().hasOnly([
+          'company_name',
+          'employment_type',
+          'experience_level',
+          'location_city',
+          'salary_min',
+          'salary_max',
+          'salary_currency',
+          'salary_period',
+          'visa_sponsorship',
+          'relocation_support',
+          'apply_url',
+          'expires_at'
+        ]) &&
+        meta.keys().hasAll([
+          'company_name',
+          'employment_type',
+          'experience_level',
+          'salary_currency',
+          'salary_period',
+          'visa_sponsorship',
+          'relocation_support',
+          'apply_url'
+        ]) &&
+        meta.company_name is string && meta.company_name.size() >= 1 && meta.company_name.size() <= 120 &&
+        meta.employment_type in ['full_time', 'contract', 'part_time', 'internship'] &&
+        meta.experience_level in ['junior', 'mid', 'senior', 'staff_principal'] &&
+        (!('location_city' in meta) || meta.location_city == null || (meta.location_city is string && meta.location_city.size() <= 100)) &&
+        (!('salary_min' in meta) || meta.salary_min == null || (meta.salary_min is number && meta.salary_min >= 0)) &&
+        (!('salary_max' in meta) || meta.salary_max == null || (meta.salary_max is number && meta.salary_max >= 0)) &&
+        meta.salary_currency in ['INR', 'USD', 'EUR', 'GBP'] &&
+        meta.salary_period in ['year', 'month'] &&
+        meta.visa_sponsorship is bool &&
+        meta.relocation_support is bool &&
+        isValidUrl(meta.apply_url) &&
+        (!('expires_at' in meta) || meta.expires_at == null || isValidTimestampOrIso(meta.expires_at));
+    }
+
+    function isValidAgencyMetadata(meta) {
+      return meta is map &&
+        meta.keys().hasOnly([
+          'hourly_rate_min',
+          'hourly_rate_max',
+          'rate_currency',
+          'min_project_size',
+          'team_size',
+          'headquarters',
+          'core_services',
+          'case_study_url'
+        ]) &&
+        meta.keys().hasAll([
+          'hourly_rate_min',
+          'hourly_rate_max',
+          'rate_currency',
+          'min_project_size',
+          'team_size',
+          'headquarters',
+          'core_services'
+        ]) &&
+        meta.hourly_rate_min is number && meta.hourly_rate_min > 0 &&
+        meta.hourly_rate_max is number && meta.hourly_rate_max >= meta.hourly_rate_min &&
+        meta.rate_currency in ['USD', 'INR'] &&
+        meta.min_project_size in ['under_5k', '5k_25k', '25k_100k', '100k_plus'] &&
+        meta.team_size in ['1_10', '11_50', '51_200', '200_plus'] &&
+        meta.headquarters is string && meta.headquarters.size() >= 1 && meta.headquarters.size() <= 120 &&
+        isValidShortStringList(meta.core_services) &&
+        (!('case_study_url' in meta) || meta.case_study_url == null || meta.case_study_url == "" || isValidUrl(meta.case_study_url));
+    }
+
+    function isValidListingMetadata(vertical, meta) {
+      return (vertical == 'tool' && isValidToolMetadata(meta)) ||
+        (vertical == 'job' && isValidJobMetadata(meta)) ||
+        (vertical == 'agency' && isValidAgencyMetadata(meta));
+    }
+
+    function isValidListing(data) {
+      return hasOnlyAllowedFields([
+          'id',
+          'vertical',
+          'title',
+          'slug',
+          'tagline',
+          'description',
+          'website_url',
+          'logo_url',
+          'region',
+          'tags',
+          'is_verified',
+          'is_featured',
+          'featured_until',
+          'clicks_count',
+          'status',
+          'payment_status',
+          'submitted_by_uid',
+          'created_at',
+          'updated_at',
+          'published_at',
+          'metadata'
+        ]) &&
+        hasRequiredFields([
+          'vertical',
+          'title',
+          'slug',
+          'tagline',
+          'description',
+          'website_url',
+          'region',
+          'tags',
+          'is_verified',
+          'is_featured',
+          'clicks_count',
+          'status'
+        ]) &&
+        data.vertical in ['tool', 'job', 'agency'] &&
+        data.region in ['India', 'Global', 'Remote'] &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+        data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 120 && data.slug.matches("^[a-z0-9-]+$") &&
+        data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 200 &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 10000 &&
+        isValidUrl(data.website_url) &&
+        (!('logo_url' in data) || data.logo_url == null || isValidUrl(data.logo_url)) &&
+        isValidShortStringList(data.tags) &&
+        data.is_verified is bool &&
+        data.is_featured is bool &&
+        data.clicks_count is int && data.clicks_count >= 0 &&
+        (!('id' in data) || (data.id is string && data.id.size() >= 1 && data.id.size() <= 128)) &&
+        (!('featured_until' in data) || data.featured_until == null || isValidTimestampOrIso(data.featured_until)) &&
+        (!('payment_status' in data) || data.payment_status in ['none', 'pending', 'paid']) &&
+        (!('submitted_by_uid' in data) || data.submitted_by_uid == null || (data.submitted_by_uid is string && data.submitted_by_uid.size() >= 1 && data.submitted_by_uid.size() <= 128)) &&
+        (!('created_at' in data) || isValidTimestampOrIso(data.created_at)) &&
+        (!('updated_at' in data) || isValidTimestampOrIso(data.updated_at)) &&
+        (!('published_at' in data) || data.published_at == null || isValidTimestampOrIso(data.published_at)) &&
+        (!('metadata' in data) || isValidListingMetadata(data.vertical, data.metadata));
+    }
+
+    function isValidPrivateListingMeta(data) {
+      return hasOnlyAllowedFields([
+          'contact_email',
+          'submitted_by_uid',
+          'submitter_ip_hash',
+          'notes',
+          'created_at',
+          'updated_at'
+        ]) &&
+        hasRequiredFields(['contact_email']) &&
+        isValidEmail(data.contact_email) &&
+        (!('submitted_by_uid' in data) || data.submitted_by_uid == null || (data.submitted_by_uid is string && data.submitted_by_uid.size() >= 1 && data.submitted_by_uid.size() <= 128)) &&
+        (!('submitter_ip_hash' in data) || data.submitter_ip_hash == null || (data.submitter_ip_hash is string && data.submitter_ip_hash.size() <= 128)) &&
+        (!('notes' in data) || data.notes == null || (data.notes is string && data.notes.size() <= 2000)) &&
+        (!('created_at' in data) || isValidTimestampOrIso(data.created_at)) &&
+        (!('updated_at' in data) || isValidTimestampOrIso(data.updated_at));
+    }
+
+    function isValidNewsletterSubscriber(data) {
+      return hasOnlyAllowedFields([
+          'email',
+          'preferred_vertical',
+          'preferred_verticals',
+          'region_interest',
+          'status',
+          'subscribed_at',
+          'updated_at',
+          'source'
+        ]) &&
+        hasRequiredFields(['email']) &&
+        isValidEmail(data.email) &&
+        (!('preferred_vertical' in data) || data.preferred_vertical in ['all', 'tool', 'job', 'agency']) &&
+        (!('preferred_verticals' in data) || isValidShortStringList(data.preferred_verticals)) &&
+        (!('region_interest' in data) || (data.region_interest is string && data.region_interest.size() <= 64)) &&
+        (!('status' in data) || data.status in ['active', 'unsubscribed']) &&
+        (!('subscribed_at' in data) || isValidTimestampOrIso(data.subscribed_at)) &&
+        (!('updated_at' in data) || isValidTimestampOrIso(data.updated_at)) &&
+        (!('source' in data) || (data.source is string && data.source.size() <= 64));
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Public directory listings:
+    // - Public users (authenticated or unauthenticated) may ONLY read approved listings.
+    // - Admins may read, create, update, and delete any listing (with schema validation).
+    match /listings/{listingId} {
+      allow read: if isAdmin() || (resource != null && resource.data.status == 'approved');
+
+      allow create: if isAdmin() && isValidListing(request.resource.data);
+
+      allow update: if isAdmin() &&
+        isValidListing(request.resource.data) &&
+        (!('created_at' in resource.data) || ('created_at' in request.resource.data && request.resource.data.created_at == resource.data.created_at)) &&
+        (!('id' in resource.data) || ('id' in request.resource.data && request.resource.data.id == resource.data.id)) &&
+        (!('submitted_by_uid' in resource.data) || ('submitted_by_uid' in request.resource.data && request.resource.data.submitted_by_uid == resource.data.submitted_by_uid));
+
+      allow delete: if isAdmin();
+
+      // Private submitter metadata (contact_email, IP hash, notes):
+      // Strictly Admin-only to prevent public PII/email scraping.
+      match /private/{docId} {
+        allow read: if isAdmin();
+        allow create: if isAdmin() && isValidPrivateListingMeta(request.resource.data);
+        allow update: if isAdmin() &&
+          isValidPrivateListingMeta(request.resource.data) &&
+          (!('created_at' in resource.data) || ('created_at' in request.resource.data && request.resource.data.created_at == resource.data.created_at));
+        allow delete: if isAdmin();
+      }
+    }
+
+    // Featured upgrade payment orders (Razorpay/Stripe):
+    // - Readable only by Admins or the authenticated submitter matching submitted_by_uid.
+    // - All writes are denied from clients (handled exclusively by Admin SDK / webhooks).
+    match /orders/{orderId} {
+      allow read: if isAdmin() || (isAuthenticated() && 'submitted_by_uid' in resource.data && resource.data.submitted_by_uid == request.auth.uid);
+      allow write: if false;
+    }
+
+    // Newsletter subscribers:
+    // - Strictly Admin-only for reads and writes (public signups route through Next.js API
+    //   with honeypot + rate limiting via Firebase Admin SDK, preventing scraping & spam).
+    match /newsletter_subscribers/{subscriberId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidNewsletterSubscriber(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidNewsletterSubscriber(request.resource.data) &&
+        (!('subscribed_at' in resource.data) || ('subscribed_at' in request.resource.data && request.resource.data.subscribed_at == resource.data.subscribed_at));
+      allow delete: if isAdmin();
+    }
+
+    // ===============================================================
+    // Explicit Catch-All Deny
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
