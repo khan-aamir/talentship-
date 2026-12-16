@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Briefcase, Building2, Compass, Plus, ShieldCheck, Sparkles } from 'lucide-react';
+import { Briefcase, Building2, Plus, ShieldCheck, Sparkles } from 'lucide-react';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import {
   emitTabChange,
@@ -87,9 +88,14 @@ export function Navbar({ activeVertical }: NavbarProps) {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white dark:bg-orange-600">
-              <Compass className="h-4 w-4" />
-            </span>
+            <Image
+              src="/logo.png.png"
+              alt="TalentShip logo"
+              width={32}
+              height={32}
+              priority
+              className="h-8 w-8 rounded-lg object-cover shadow-xs"
+            />
             <div className="leading-tight">
               <span className="block text-sm font-bold tracking-tight text-slate-900 dark:text-slate-50">
                 TalentShip

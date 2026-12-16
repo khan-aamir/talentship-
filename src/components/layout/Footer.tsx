@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Compass } from 'lucide-react';
 import { emitTabChange } from '@/lib/utils/directory-url';
 import type { ListingVertical } from '@/types/listing';
 
@@ -31,9 +31,13 @@ export function Footer() {
       <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 py-8 sm:flex-row sm:items-center sm:px-6">
         <div>
           <Link href="/" className="inline-flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900 text-white dark:bg-orange-600">
-              <Compass className="h-3.5 w-3.5" />
-            </span>
+            <Image
+              src="/logo.png.png"
+              alt="TalentShip logo"
+              width={28}
+              height={28}
+              className="h-7 w-7 rounded-lg object-cover shadow-xs"
+            />
             <span className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-50">
               TalentShip
             </span>
