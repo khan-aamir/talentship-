@@ -89,12 +89,12 @@ export function Navbar({ activeVertical }: NavbarProps) {
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2.5">
             <Image
-              src="/logo.png.png"
+              src="/logo-trimmed.png"
               alt="TalentShip logo"
-              width={32}
-              height={32}
+              width={40}
+              height={40}
               priority
-              className="h-8 w-8 rounded-lg object-cover shadow-xs"
+              className="h-10 w-10 rounded-lg object-contain shadow-xs"
             />
             <div className="leading-tight">
               <span className="block text-sm font-bold tracking-tight text-slate-900 dark:text-slate-50">
