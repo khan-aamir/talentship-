@@ -1,11 +1,12 @@
 import type { MetadataRoute } from 'next';
 import { directoryStore } from '@/lib/data/store';
+import { getAppUrl } from '@/lib/payments/pricing';
 import { VERTICAL_CONFIG } from '@/types/listing';
 
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const baseUrl = getAppUrl();
   const [listings, tagPairs] = await Promise.all([
     directoryStore.getApprovedListings(),
     directoryStore.getAllUniqueVerticalTagPairs(),
@@ -37,6 +38,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.5,
+    },
+    {
+      url: `${baseUrl}/privacy`,
+      lastModified: new Date(),
+      changeFrequency: 'yearly',
+      priority: 0.3,
+    },
+    {
+      url: `${baseUrl}/terms`,
+      lastModified: new Date(),
+      changeFrequency: 'yearly',
+      priority: 0.3,
+    },
+    {
+      url: `${baseUrl}/refund-policy`,
+      lastModified: new Date(),
+      changeFrequency: 'yearly',
+      priority: 0.3,
     },
     ...tagEntries,
     ...listingEntries,

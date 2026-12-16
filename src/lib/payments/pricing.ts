@@ -18,8 +18,8 @@ export const FEATURED_PRICING = {
 
 export function getAppUrl(): string {
   return (
-    process.env.NEXT_PUBLIC_APP_URL ||
     process.env.NEXT_PUBLIC_SITE_URL ||
-    'http://localhost:3000'
+    process.env.NEXT_PUBLIC_APP_URL ||
+    'https://thetalentship.in'
   ).replace(/\/$/, '');
 }

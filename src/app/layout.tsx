@@ -4,9 +4,10 @@ import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { StickyNewsletterBar } from '@/components/layout/StickyNewsletterBar';
 import { ThemeProvider } from '@/components/layout/ThemeProvider';
+import { getAppUrl } from '@/lib/payments/pricing';
 import './globals.css';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE_URL = getAppUrl();
 const TAGLINE =
   'Curated AI Tools, Tech & GCC Jobs, and Vetted B2B Agencies across India & Global Markets';
 

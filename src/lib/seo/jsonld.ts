@@ -1,6 +1,7 @@
+import { getAppUrl } from '@/lib/payments/pricing';
 import { VERTICAL_CONFIG, type Listing, type ListingVertical } from '@/types/listing';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE_URL = getAppUrl();
 
 export function buildListingJsonLd(listing: Listing): Record<string, unknown> {
   const canonicalUrl = `${SITE_URL}/listing/${listing.slug}`;

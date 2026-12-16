@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Terms of Service',
   description: 'Terms governing directory submissions, editorial approval, and featured placements on TalentShip.',
+  alternates: { canonical: '/terms' },
 };
 
 export default function TermsPage() {
@@ -13,7 +14,7 @@ export default function TermsPage() {
           Terms of Service
         </h1>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Last updated: December 15, 2026 · TalentShip
+          Last updated: December 15, 2026 · TalentShip (https://thetalentship.in)
         </p>
 
         <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">

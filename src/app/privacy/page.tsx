@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: 'How TalentShip collects, stores, and protects submitter and subscriber data.',
+  alternates: { canonical: '/privacy' },
 };
 
 export default function PrivacyPolicyPage() {
@@ -13,7 +14,7 @@ export default function PrivacyPolicyPage() {
           Privacy Policy
         </h1>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Last updated: December 15, 2026 · TalentShip
+          Last updated: December 15, 2026 · TalentShip (https://thetalentship.in)
         </p>
 
         <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
