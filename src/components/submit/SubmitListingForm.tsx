@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CreditCard, ShieldAlert, Star } from 'lucide-react';
+import { FEATURED_PRICING } from '@/lib/payments/pricing';
 import type { ListingRegion, ListingVertical } from '@/types/listing';
 
 interface RazorpaySuccessResponse {
@@ -655,7 +656,7 @@ export function SubmitListingForm() {
                   : 'text-slate-600 dark:text-slate-300'
               }`}
             >
-              ₹2,499 (Razorpay)
+              {FEATURED_PRICING.INR.displayAmount} (Razorpay)
             </button>
             <button
               type="button"
@@ -666,7 +667,7 @@ export function SubmitListingForm() {
                   : 'text-slate-600 dark:text-slate-300'
               }`}
             >
-              $29 (Stripe)
+              {FEATURED_PRICING.USD.displayAmount} (Stripe)
             </button>
           </div>
         </div>
@@ -698,7 +699,7 @@ export function SubmitListingForm() {
           {submitting
             ? 'Processing...'
             : upgradeFeatured
-            ? `Submit & Pay (${featuredCurrency === 'INR' ? '₹2,499' : '$29'})`
+            ? `Submit & Pay (${FEATURED_PRICING[featuredCurrency].displayAmount})`
             : 'Submit Free Listing'}
         </button>
       </div>

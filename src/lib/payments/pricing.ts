@@ -4,8 +4,8 @@ export const FEATURED_DURATION_MS = FEATURED_DURATION_DAYS * 24 * 60 * 60 * 1000
 export const FEATURED_PRICING = {
   INR: {
     currency: 'INR' as const,
-    amountMinorUnits: 249900, // ₹2,499.00 in paise
-    displayAmount: '₹2,499',
+    amountMinorUnits: 100, // Temporary ₹1.00 (100 paise) for live Razorpay smoke test
+    displayAmount: '₹1',
     provider: 'razorpay' as const,
   },
   USD: {
