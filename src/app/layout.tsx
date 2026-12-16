@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { StickyNewsletterBar } from '@/components/layout/StickyNewsletterBar';
@@ -43,13 +42,7 @@ export default function RootLayout({
         className="flex min-h-screen flex-col bg-[#FAFAFA] font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-50"
       >
         <ThemeProvider>
-          <Suspense
-            fallback={
-              <div className="h-14 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950" />
-            }
-          >
-            <Navbar />
-          </Suspense>
+          <Navbar />
           <main className="flex-1 pb-24">{children}</main>
           <Footer />
           <StickyNewsletterBar />

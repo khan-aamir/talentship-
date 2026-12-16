@@ -1,9 +1,15 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { Briefcase, Building2, Compass, Plus, ShieldCheck, Sparkles } from 'lucide-react';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import {
+  emitTabChange,
+  parseVerticalParam,
+  TAB_CHANGE_EVENT,
+} from '@/lib/utils/directory-url';
 import type { ListingVertical } from '@/types/listing';
 
 interface NavbarProps {
@@ -23,20 +29,58 @@ const TABS: Array<{
 
 export function Navbar({ activeVertical }: NavbarProps) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const [homeVertical, setHomeVertical] = useState<ListingVertical>('tool');
+
+  useEffect(() => {
+    if (pathname !== '/') return;
+
+    const syncFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      const parsed = parseVerticalParam(params);
+      setHomeVertical(parsed ?? 'tool');
+    };
+
+    const onTabChange = (e: Event) => {
+      const detail = (e as CustomEvent<{ vertical?: ListingVertical }>).detail;
+      if (detail?.vertical) {
+        setHomeVertical(detail.vertical);
+      }
+    };
+
+    syncFromUrl();
+    window.addEventListener(TAB_CHANGE_EVENT, onTabChange);
+    window.addEventListener('popstate', syncFromUrl);
+    return () => {
+      window.removeEventListener(TAB_CHANGE_EVENT, onTabChange);
+      window.removeEventListener('popstate', syncFromUrl);
+    };
+  }, [pathname]);
 
   const resolvedVertical: ListingVertical | undefined = (() => {
     if (activeVertical) return activeVertical;
     if (pathname.startsWith('/tools')) return 'tool';
     if (pathname.startsWith('/jobs')) return 'job';
     if (pathname.startsWith('/agencies')) return 'agency';
-    if (pathname === '/') {
-      const tab = searchParams.get('tab');
-      if (tab === 'job' || tab === 'agency' || tab === 'tool') return tab;
-      return 'tool';
-    }
+    if (pathname === '/') return homeVertical;
     return undefined;
   })();
+
+  const handleTabClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    vertical: ListingVertical
+  ) => {
+    if (pathname !== '/') return; // Allow standard navigation back to "/" from subpages
+    e.preventDefault();
+    const params = new URLSearchParams(window.location.search);
+    params.set('tab', vertical);
+    params.delete('category');
+    params.delete('tags');
+    params.delete('visa');
+    params.delete('pricing');
+    window.history.replaceState(null, '', `/?${params.toString()}`);
+    setHomeVertical(vertical);
+    emitTabChange(vertical);
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
@@ -64,6 +108,7 @@ export function Navbar({ activeVertical }: NavbarProps) {
                 <Link
                   key={tab.id}
                   href={tab.href}
+                  onClick={(e) => handleTabClick(e, tab.id)}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                     isActive
                       ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950'
@@ -112,6 +157,7 @@ export function Navbar({ activeVertical }: NavbarProps) {
             <Link
               key={tab.id}
               href={tab.href}
+              onClick={(e) => handleTabClick(e, tab.id)}
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium ${
                 isActive
                   ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950'

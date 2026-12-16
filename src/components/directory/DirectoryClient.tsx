@@ -2,11 +2,23 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { FilterSidebar, type DirectoryFilters } from '@/components/directory/FilterSidebar';
 import { ListingCard } from '@/components/directory/ListingCard';
-import { isActiveFeatured, VERTICAL_CONFIG, type Listing, type ListingVertical } from '@/types/listing';
+import {
+  buildHomeUrl,
+  emitTabChange,
+  parseVerticalParam,
+  TAB_CHANGE_EVENT,
+} from '@/lib/utils/directory-url';
+import {
+  isActiveFeatured,
+  VERTICAL_CONFIG,
+  type Listing,
+  type ListingVertical,
+  type ToolMetadata,
+} from '@/types/listing';
 
 interface DirectoryClientProps {
   listings: Listing[];
@@ -16,6 +28,41 @@ interface DirectoryClientProps {
   subheading?: string;
 }
 
+const VALID_PRICING_TIERS = new Set(['free', 'freemium', 'paid', 'open_source']);
+
+function parseFiltersFromLocation(
+  initialVertical: ListingVertical,
+  lockedTag?: string
+): DirectoryFilters {
+  const params = new URLSearchParams(window.location.search);
+  const parsedVertical = lockedTag ? initialVertical : parseVerticalParam(params) ?? initialVertical;
+  const regionParam = params.get('region');
+  const tagsParam = params.get('tags');
+  const pricingParam = params.get('pricing') ?? 'all';
+
+  return {
+    vertical: parsedVertical,
+    region:
+      regionParam === 'India' || regionParam === 'Global' || regionParam === 'Remote'
+        ? regionParam
+        : 'All',
+    selectedTags: lockedTag
+      ? [lockedTag.toLowerCase()]
+      : tagsParam
+      ? tagsParam
+          .split(',')
+          .map((t) => t.trim().toLowerCase())
+          .filter(Boolean)
+      : [],
+    verifiedOnly: params.get('verified') === 'true',
+    visaOnly: params.get('visa') === 'true',
+    pricingTier: VALID_PRICING_TIERS.has(pricingParam)
+      ? (pricingParam as ToolMetadata['pricing_tier'])
+      : 'all',
+    query: params.get('q') ?? '',
+  };
+}
+
 export function DirectoryClient({
   listings,
   initialVertical = 'tool',
@@ -23,77 +70,66 @@ export function DirectoryClient({
   heading,
   subheading,
 }: DirectoryClientProps) {
-  const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  const [filters, setFilters] = useState<DirectoryFilters>(() => {
-    const tabParam = searchParams.get('tab');
-    const regionParam = searchParams.get('region');
-    const tagsParam = searchParams.get('tags');
-    const verifiedParam = searchParams.get('verified') === 'true';
-    const visaParam = searchParams.get('visa') === 'true';
-    const queryParam = searchParams.get('q') ?? '';
+  // Deterministic initial state for zero-flash SSR + hydration
+  const [filters, setFilters] = useState<DirectoryFilters>(() => ({
+    vertical: initialVertical,
+    region: 'All',
+    selectedTags: lockedTag ? [lockedTag.toLowerCase()] : [],
+    verifiedOnly: false,
+    visaOnly: false,
+    pricingTier: 'all',
+    query: '',
+  }));
 
-    const vertical: ListingVertical =
-      lockedTag || pathname !== '/'
-        ? initialVertical
-        : tabParam === 'job' || tabParam === 'agency' || tabParam === 'tool'
-        ? tabParam
-        : initialVertical;
-
-    const region: DirectoryFilters['region'] =
-      regionParam === 'India' || regionParam === 'Global' || regionParam === 'Remote'
-        ? regionParam
-        : 'All';
-
-    const selectedTags = lockedTag
-      ? [lockedTag.toLowerCase()]
-      : tagsParam
-      ? tagsParam
-          .split(',')
-          .map((t) => t.trim().toLowerCase())
-          .filter(Boolean)
-      : [];
-
-    return {
-      vertical,
-      region,
-      selectedTags,
-      verifiedOnly: verifiedParam,
-      visaOnly: visaParam,
-      pricingTier: 'all',
-      query: queryParam,
-    };
-  });
-
+  // Hydrate initial query params on mount & listen for instant Navbar tab events
   useEffect(() => {
     if (pathname !== '/' || lockedTag) return;
-    const tabParam = searchParams.get('tab');
-    if (tabParam === 'tool' || tabParam === 'job' || tabParam === 'agency') {
+
+    setFilters(parseFiltersFromLocation(initialVertical, lockedTag));
+
+    const onTabChange = (e: Event) => {
+      const detail = (e as CustomEvent<{ vertical?: ListingVertical }>).detail;
+      if (!detail?.vertical) return;
+      const nextVertical = detail.vertical;
       setFilters((prev) =>
-        prev.vertical === tabParam
+        prev.vertical === nextVertical
           ? prev
-          : { ...prev, vertical: tabParam, selectedTags: [], visaOnly: false, pricingTier: 'all' }
+          : {
+              ...prev,
+              vertical: nextVertical,
+              selectedTags: [],
+              visaOnly: false,
+              pricingTier: 'all',
+            }
       );
-    }
-  }, [pathname, searchParams, lockedTag]);
+    };
 
+    const onPopState = () => {
+      setFilters(parseFiltersFromLocation(initialVertical, lockedTag));
+    };
+
+    window.addEventListener(TAB_CHANGE_EVENT, onTabChange);
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      window.removeEventListener(TAB_CHANGE_EVENT, onTabChange);
+      window.removeEventListener('popstate', onPopState);
+    };
+  }, [pathname, lockedTag, initialVertical]);
+
+  // 0ms non-blocking URL sync via window.history.replaceState (no server round-trip)
   const updateFilters = (next: DirectoryFilters) => {
+    const verticalChanged = next.vertical !== filters.vertical;
     setFilters(next);
-    if (pathname !== '/') return;
 
-    const params = new URLSearchParams();
-    params.set('tab', next.vertical);
-    if (next.region !== 'All') params.set('region', next.region);
-    if (next.selectedTags.length > 0) params.set('tags', next.selectedTags.join(','));
-    if (next.verifiedOnly) params.set('verified', 'true');
-    if (next.visaOnly) params.set('visa', 'true');
-    if (next.query.trim()) params.set('q', next.query.trim());
+    if (pathname !== '/' || lockedTag) return;
 
-    router.replace(`/?${params.toString()}`, { scroll: false });
+    window.history.replaceState(null, '', buildHomeUrl(next));
+    if (verticalChanged) {
+      emitTabChange(next.vertical);
+    }
   };
 
   const resetFilters = () => {
@@ -170,8 +206,10 @@ export function DirectoryClient({
         const aFeat = isActiveFeatured(a) ? 1 : 0;
         const bFeat = isActiveFeatured(b) ? 1 : 0;
         if (aFeat !== bFeat) return bFeat - aFeat;
-        return new Date(b.published_at ?? b.created_at).getTime() -
-          new Date(a.published_at ?? a.created_at).getTime();
+        return (
+          new Date(b.published_at ?? b.created_at).getTime() -
+          new Date(a.published_at ?? a.created_at).getTime()
+        );
       });
   }, [verticalListings, filters]);
 

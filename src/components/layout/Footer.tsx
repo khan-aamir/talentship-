@@ -1,7 +1,31 @@
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Compass } from 'lucide-react';
+import { emitTabChange } from '@/lib/utils/directory-url';
+import type { ListingVertical } from '@/types/listing';
 
 export function Footer() {
+  const pathname = usePathname();
+
+  const handleFooterTab = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    vertical: ListingVertical
+  ) => {
+    if (pathname !== '/') return;
+    e.preventDefault();
+    const params = new URLSearchParams(window.location.search);
+    params.set('tab', vertical);
+    params.delete('category');
+    params.delete('tags');
+    params.delete('visa');
+    params.delete('pricing');
+    window.history.replaceState(null, '', `/?${params.toString()}`);
+    emitTabChange(vertical);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
       <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 py-8 sm:flex-row sm:items-center sm:px-6">
@@ -20,13 +44,25 @@ export function Footer() {
         </div>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-600 dark:text-slate-400">
-          <Link href="/?tab=tool" className="hover:text-slate-900 dark:hover:text-slate-100">
+          <Link
+            href="/?tab=tool"
+            onClick={(e) => handleFooterTab(e, 'tool')}
+            className="hover:text-slate-900 dark:hover:text-slate-100"
+          >
             AI &amp; SaaS Tools
           </Link>
-          <Link href="/?tab=job" className="hover:text-slate-900 dark:hover:text-slate-100">
+          <Link
+            href="/?tab=job"
+            onClick={(e) => handleFooterTab(e, 'job')}
+            className="hover:text-slate-900 dark:hover:text-slate-100"
+          >
             Tech &amp; GCC Jobs
           </Link>
-          <Link href="/?tab=agency" className="hover:text-slate-900 dark:hover:text-slate-100">
+          <Link
+            href="/?tab=agency"
+            onClick={(e) => handleFooterTab(e, 'agency')}
+            className="hover:text-slate-900 dark:hover:text-slate-100"
+          >
             Vetted Agencies
           </Link>
           <Link href="/submit" className="hover:text-slate-900 dark:hover:text-slate-100">

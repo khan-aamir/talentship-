@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/detail/JsonLd';
 import { DirectoryClient } from '@/components/directory/DirectoryClient';
@@ -50,21 +49,13 @@ export async function TagLandingPage({
   return (
     <>
       <JsonLd data={buildTagCollectionJsonLd(vertical, tag, tagMatches.length)} />
-      <Suspense
-        fallback={
-          <div className="mx-auto max-w-7xl px-4 py-10 text-sm text-slate-500 dark:text-slate-400">
-            Loading...
-          </div>
-        }
-      >
-        <DirectoryClient
-          listings={allVerticalListings}
-          initialVertical={vertical}
-          lockedTag={tag}
-          heading={`#${tag} — ${cfg.label}`}
-          subheading={`TalentShip curated index of ${tagMatches.length} verified ${tag} listings across India & Global Markets.`}
-        />
-      </Suspense>
+      <DirectoryClient
+        listings={allVerticalListings}
+        initialVertical={vertical}
+        lockedTag={tag}
+        heading={`#${tag} — ${cfg.label}`}
+        subheading={`TalentShip curated index of ${tagMatches.length} verified ${tag} listings across India & Global Markets.`}
+      />
     </>
   );
 }
