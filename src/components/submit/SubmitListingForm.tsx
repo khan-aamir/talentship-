@@ -205,7 +205,7 @@ export function SubmitListingForm() {
           key: rzpData.keyId,
           amount: rzpData.amount,
           currency: 'INR',
-          name: 'TalentShip',
+          name: 'CraftCrew',
           description: `30-Day Featured Listing: ${title}`,
           order_id: rzpData.razorpayOrderId,
           prefill: { email: contactEmail },

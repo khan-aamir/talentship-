@@ -32,18 +32,27 @@ export function Footer() {
         <div>
           <Link href="/" className="inline-flex items-center gap-2.5">
             <Image
-              src="/logo-trimmed.png"
-              alt="TalentShip logo"
+              src="/logo-craftcrew.svg"
+              alt="CraftCrew logo"
               width={40}
               height={40}
               className="h-10 w-10 rounded-lg object-contain shadow-xs"
             />
             <span className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-50">
-              TalentShip
+              CraftCrew
             </span>
           </Link>
           <p className="mt-1.5 max-w-md text-xs text-slate-600 dark:text-slate-400">
             Curated AI Tools, Tech &amp; GCC Jobs, and Vetted B2B Agencies across India &amp; Global Markets.
+          </p>
+          <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+            © 2026 CraftCrew · Contact:{' '}
+            <a
+              href="mailto:hello@craftcrew.in"
+              className="font-medium text-slate-700 hover:text-orange-600 dark:text-slate-300 dark:hover:text-orange-400"
+            >
+              hello@craftcrew.in
+            </a>
           </p>
         </div>
 

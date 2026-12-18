@@ -223,7 +223,7 @@ export function DirectoryClient({
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              TalentShip · India &amp; Global Markets
+              CraftCrew · India &amp; Global Markets
             </div>
             <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-3xl">
               {heading ?? activeCfg.label}

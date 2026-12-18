@@ -79,7 +79,7 @@ export default async function SubmitSuccessPage({
               {order ? 'Payment Received & Listing Queued' : 'Submission Received'}
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              TalentShip Editorial &amp; Billing Confirmation
+              CraftCrew Editorial &amp; Billing Confirmation
             </p>
           </div>
         </div>
@@ -156,7 +156,7 @@ export default async function SubmitSuccessPage({
         )}
 
         <p className="mt-5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-          Every submission undergoes editorial verification before appearing publicly on TalentShip. Once approved by an admin, your listing and JSON-LD detail page go live immediately.
+          Every submission undergoes editorial verification before appearing publicly on CraftCrew. Once approved by an admin, your listing and JSON-LD detail page go live immediately.
         </p>
 
         <div className="mt-6 flex flex-wrap gap-3">

@@ -91,7 +91,7 @@ export function LoginForm() {
         </span>
         <div>
           <h1 className="text-lg font-bold text-slate-900 dark:text-slate-50">
-            TalentShip Admin Sign-In
+            CraftCrew Admin Sign-In
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Requires Firebase Auth account with <code className="font-mono">admin: true</code> claim
@@ -127,7 +127,7 @@ export function LoginForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="khan.aamir2299@gmail.com"
+            placeholder="admin@craftcrew.in"
             className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-slate-500"
           />
         </div>

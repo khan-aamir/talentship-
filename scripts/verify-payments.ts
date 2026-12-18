@@ -21,13 +21,13 @@ async function main() {
         body: JSON.stringify({
           vertical: 'tool',
           title,
-          tagline: 'Automated payment verification tool listing for TalentShip',
+          tagline: 'Automated payment verification tool listing for CraftCrew',
           description:
             'Temporary listing created during Phase 3 Razorpay & Stripe webhook verification.',
           website_url: 'https://example.com/verify-pay',
           region: 'India',
           tags: ['ai', 'payments'],
-          contact_email: 'verify@talentship.example',
+          contact_email: 'verify@craftcrew.example',
           upgrade_featured: true,
           featured_currency: 'INR',
           metadata: {

@@ -27,7 +27,7 @@ export default async function AdminPage() {
       <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
         <div>
           <span className="rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white">
-            Authenticated Admin · {admin.email}
+            CraftCrew Admin · {admin.email}
           </span>
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-3xl">
             Admin Approval &amp; Sponsor ROI Dashboard

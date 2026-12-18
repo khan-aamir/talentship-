@@ -89,16 +89,19 @@ export function Navbar({ activeVertical }: NavbarProps) {
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2.5">
             <Image
-              src="/logo-trimmed.png"
-              alt="TalentShip logo"
+              src="/logo-craftcrew.svg"
+              alt="CraftCrew logo"
               width={40}
               height={40}
               priority
               className="h-10 w-10 rounded-lg object-contain shadow-xs"
             />
             <div className="leading-tight">
-              <span className="block text-sm font-bold tracking-tight text-slate-900 dark:text-slate-50">
-                TalentShip
+              <span className="flex items-center text-sm font-bold tracking-tight text-slate-900 dark:text-slate-50">
+                CraftCrew
+                <span className="ml-1 rounded bg-orange-50 px-1.5 py-0.5 text-[10px] font-semibold text-orange-600 dark:bg-orange-950/70 dark:text-orange-400">
+                  .in
+                </span>
               </span>
               <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 India &amp; Global Tech Ecosystem

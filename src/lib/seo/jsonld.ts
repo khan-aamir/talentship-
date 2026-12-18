@@ -118,11 +118,11 @@ export function buildTagCollectionJsonLd(
   return {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: `${tag.toUpperCase()} ${cfg.label} | TalentShip`,
-    description: `TalentShip curated ${tag} ${cfg.label.toLowerCase()} across India & Global Markets (${count} verified listings).`,
+    name: `${tag.toUpperCase()} ${cfg.label} | CraftCrew`,
+    description: `CraftCrew curated ${tag} ${cfg.label.toLowerCase()} across India & Global Markets (${count} verified listings).`,
     publisher: {
       '@type': 'Organization',
-      name: 'TalentShip',
+      name: 'CraftCrew',
       url: SITE_URL,
     },
     url: `${SITE_URL}/${cfg.routePrefix}/${encodeURIComponent(tag.toLowerCase())}`,

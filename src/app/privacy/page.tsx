@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
-  description: 'How TalentShip collects, stores, and protects submitter and subscriber data.',
+  description: 'How CraftCrew collects, stores, and protects submitter and subscriber data.',
   alternates: { canonical: '/privacy' },
 };
 
@@ -14,7 +14,7 @@ export default function PrivacyPolicyPage() {
           Privacy Policy
         </h1>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Last updated: December 15, 2026 · TalentShip (https://thetalentship.in)
+          Last updated: December 15, 2026 · CraftCrew (https://craftcrew.in)
         </p>
 
         <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
@@ -23,7 +23,7 @@ export default function PrivacyPolicyPage() {
               1. Information We Collect
             </h2>
             <p className="mt-1">
-              When you submit a listing or subscribe to the TalentShip Weekly Digest, we collect the listing metadata you provide, your contact email (kept private in restricted Firestore subcollections for moderation and billing receipts), and aggregated outbound click counts.
+              When you submit a listing or subscribe to the CraftCrew Weekly Digest, we collect the listing metadata you provide, your contact email (kept private in restricted Firestore subcollections for moderation and billing receipts), and aggregated outbound click counts.
             </p>
           </section>
 
@@ -32,7 +32,7 @@ export default function PrivacyPolicyPage() {
               2. Payment Processing
             </h2>
             <p className="mt-1">
-              Featured Upgrade payments are processed securely by Razorpay (INR) and Stripe (USD). TalentShip never stores raw credit card, UPI, or bank credentials on its servers.
+              Featured Upgrade payments are processed securely by Razorpay (INR) and Stripe (USD). CraftCrew never stores raw credit card, UPI, or bank credentials on its servers.
             </p>
           </section>
 
@@ -43,7 +43,7 @@ export default function PrivacyPolicyPage() {
             <p className="mt-1">
               You may request removal or correction of your listing or subscriber record at any time by contacting{' '}
               <span className="font-mono text-slate-800 dark:text-slate-200">
-                khan.aamir2299@gmail.com
+                hello@craftcrew.in
               </span>
               .
             </p>

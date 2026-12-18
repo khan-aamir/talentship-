@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
-  description: 'Terms governing directory submissions, editorial approval, and featured placements on TalentShip.',
+  description: 'Terms governing directory submissions, editorial approval, and featured placements on CraftCrew.',
   alternates: { canonical: '/terms' },
 };
 
@@ -14,7 +14,7 @@ export default function TermsPage() {
           Terms of Service
         </h1>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Last updated: December 15, 2026 · TalentShip (https://thetalentship.in)
+          Last updated: December 15, 2026 · CraftCrew (https://craftcrew.in)
         </p>
 
         <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
@@ -23,7 +23,7 @@ export default function TermsPage() {
               1. Directory Submissions &amp; Editorial Review
             </h2>
             <p className="mt-1">
-              All submitted AI/SaaS tools, tech &amp; relocation jobs, and B2B agencies must provide accurate, non-misleading details. TalentShip reserves the right to approve, edit tags/formatting, or reject listings that violate quality standards.
+              All submitted AI/SaaS tools, tech &amp; relocation jobs, and B2B agencies must provide accurate, non-misleading details. CraftCrew reserves the right to approve, edit tags/formatting, or reject listings that violate quality standards.
             </p>
           </section>
 
@@ -43,7 +43,7 @@ export default function TermsPage() {
             <p className="mt-1">
               Questions regarding these terms may be sent to{' '}
               <span className="font-mono text-slate-800 dark:text-slate-200">
-                khan.aamir2299@gmail.com
+                hello@craftcrew.in
               </span>
               .
             </p>

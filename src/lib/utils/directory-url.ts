@@ -1,7 +1,7 @@
 import type { DirectoryFilters } from '@/components/directory/FilterSidebar';
 import type { ListingVertical } from '@/types/listing';
 
-export const TAB_CHANGE_EVENT = 'talentship:tabchange';
+export const TAB_CHANGE_EVENT = 'craftcrew:tabchange';
 
 export function parseVerticalParam(params: URLSearchParams): ListingVertical | null {
   const raw = (params.get('tab') || params.get('category') || '').toLowerCase().trim();

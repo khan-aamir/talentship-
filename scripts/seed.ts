@@ -70,7 +70,7 @@ async function main() {
         batch.set(
           contactRef,
           {
-            contact_email: 'seed@talentship.example',
+            contact_email: 'seed@craftcrew.example',
             seeded: true,
             created_at: Timestamp.now(),
           },
@@ -108,14 +108,14 @@ async function main() {
   // Seed initial newsletter subscriber idempotently
   const sampleSubRef = db
     .collection('newsletter_subscribers')
-    .doc('founder@talentship.example');
+    .doc('founder@craftcrew.example');
   const existingSub = await sampleSubRef.get();
   if (!existingSub.exists) {
     operations.push((batch) => {
       batch.set(
         sampleSubRef,
         {
-          email: 'founder@talentship.example',
+          email: 'founder@craftcrew.example',
           preferred_vertical: 'all',
           status: 'active',
           source: 'seed',

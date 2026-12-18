@@ -1,8 +1,10 @@
 import type { MetadataRoute } from 'next';
-import { getAppUrl } from '@/lib/payments/pricing';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = getAppUrl();
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://craftcrew.in').replace(
+    /\/$/,
+    ''
+  );
   return {
     rules: [
       {

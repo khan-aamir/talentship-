@@ -20,6 +20,6 @@ export function getAppUrl(): string {
   return (
     process.env.NEXT_PUBLIC_SITE_URL ||
     process.env.NEXT_PUBLIC_APP_URL ||
-    'https://thetalentship.in'
+    'https://craftcrew.in'
   ).replace(/\/$/, '');
 }

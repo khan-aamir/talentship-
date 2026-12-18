@@ -48,9 +48,9 @@ export async function generateMetadata({
       canonical: `/listing/${listing.slug}`,
     },
     openGraph: {
-      title: `${listing.title} | TalentShip`,
+      title: `${listing.title} | CraftCrew`,
       description: listing.tagline,
-      siteName: 'TalentShip',
+      siteName: 'CraftCrew',
       type: 'article',
     },
   };

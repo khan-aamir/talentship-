@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
             currency: 'usd',
             unit_amount: FEATURED_PRICING.USD.amountMinorUnits,
             product_data: {
-              name: 'TalentShip 30-Day Featured Listing',
+              name: 'CraftCrew 30-Day Featured Listing',
               description: `Featured Spotlight for "${listing.title}" (${listing.vertical})`,
             },
           },

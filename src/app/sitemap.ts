@@ -1,12 +1,14 @@
 import type { MetadataRoute } from 'next';
 import { directoryStore } from '@/lib/data/store';
-import { getAppUrl } from '@/lib/payments/pricing';
 import { VERTICAL_CONFIG } from '@/types/listing';
 
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = getAppUrl();
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://craftcrew.in').replace(
+    /\/$/,
+    ''
+  );
   const [listings, tagPairs] = await Promise.all([
     directoryStore.getApprovedListings(),
     directoryStore.getAllUniqueVerticalTagPairs(),

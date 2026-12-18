@@ -3,29 +3,29 @@ import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { StickyNewsletterBar } from '@/components/layout/StickyNewsletterBar';
 import { ThemeProvider } from '@/components/layout/ThemeProvider';
-import { getAppUrl } from '@/lib/payments/pricing';
 import './globals.css';
 
-const SITE_URL = getAppUrl();
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://craftcrew.in';
 const TAGLINE =
   'Curated AI Tools, Tech & GCC Jobs, and Vetted B2B Agencies across India & Global Markets';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  metadataBase: new URL('https://craftcrew.in'),
   title: {
-    default: `TalentShip — ${TAGLINE}`,
-    template: '%s | TalentShip',
+    default: `CraftCrew — ${TAGLINE}`,
+    template: '%s | CraftCrew',
   },
   description: TAGLINE,
   openGraph: {
-    title: `TalentShip — ${TAGLINE}`,
+    title: `CraftCrew — ${TAGLINE}`,
     description: TAGLINE,
-    siteName: 'TalentShip',
+    url: SITE_URL,
+    siteName: 'CraftCrew',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'TalentShip',
+    title: `CraftCrew — ${TAGLINE}`,
     description: TAGLINE,
   },
 };

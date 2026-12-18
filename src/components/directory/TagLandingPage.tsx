@@ -17,12 +17,12 @@ export async function buildTagPageMetadata(
 
   return {
     title: `Best ${titleTag} ${cfg.label} (India & Global)`,
-    description: `TalentShip index of ${matches.length} curated ${tag} ${cfg.label.toLowerCase()} across India, GCC hubs, and Global Remote markets.`,
+    description: `CraftCrew index of ${matches.length} curated ${tag} ${cfg.label.toLowerCase()} across India, GCC hubs, and Global Remote markets.`,
     alternates: {
       canonical: `/${cfg.routePrefix}/${encodeURIComponent(tag)}`,
     },
     openGraph: {
-      title: `Best ${titleTag} ${cfg.label} | TalentShip`,
+      title: `Best ${titleTag} ${cfg.label} | CraftCrew`,
       description: `Curated ${tag} ${cfg.label.toLowerCase()} across India & Global Markets.`,
     },
   };
@@ -54,7 +54,7 @@ export async function TagLandingPage({
         initialVertical={vertical}
         lockedTag={tag}
         heading={`#${tag} — ${cfg.label}`}
-        subheading={`TalentShip curated index of ${tagMatches.length} verified ${tag} listings across India & Global Markets.`}
+        subheading={`CraftCrew curated index of ${tagMatches.length} verified ${tag} listings across India & Global Markets.`}
       />
     </>
   );

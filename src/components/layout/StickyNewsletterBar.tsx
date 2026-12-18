@@ -14,7 +14,7 @@ export function StickyNewsletterBar() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('talentship_newsletter_dismissed');
+      const saved = localStorage.getItem('craftcrew_newsletter_dismissed');
       if (!saved) {
         setDismissed(false);
       }
@@ -26,7 +26,7 @@ export function StickyNewsletterBar() {
   const handleDismiss = () => {
     setDismissed(true);
     try {
-      localStorage.setItem('talentship_newsletter_dismissed', '1');
+      localStorage.setItem('craftcrew_newsletter_dismissed', '1');
     } catch {
       // ignore storage failure
     }
@@ -56,11 +56,11 @@ export function StickyNewsletterBar() {
       }
       setStatus('success');
       setMessage(
-        `Subscribed to TalentShip Weekly! Joined ${data.count?.toLocaleString() ?? '1,420+'} builders.`
+        `Subscribed to CraftCrew Weekly! Joined ${data.count?.toLocaleString() ?? '1,420+'} builders.`
       );
       setEmail('');
       try {
-        localStorage.setItem('talentship_newsletter_dismissed', '1');
+        localStorage.setItem('craftcrew_newsletter_dismissed', '1');
       } catch {
         // ignore
       }
@@ -81,7 +81,7 @@ export function StickyNewsletterBar() {
           </span>
           <div>
             <p className="text-xs font-semibold sm:text-sm">
-              TalentShip Weekly Digest
+              CraftCrew Weekly Digest
             </p>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
               Curated AI Tools, Tech &amp; GCC Jobs, and Vetted B2B Agencies every Monday.
